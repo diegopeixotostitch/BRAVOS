@@ -1,0 +1,6 @@
+{
+  "name": "Futebol dos Bravos",
+  "description": "Sistema de gestão de placares, seleções, jogadores, classificação, artilharia e exibição em TV estilo digital signage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

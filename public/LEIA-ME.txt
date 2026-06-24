@@ -1,0 +1,10 @@
+Instruções para Imagem de Fundo (TVView.tsx):
+=============================================
+
+Para usar a imagem de fundo personalizada do estádio na tela da TV:
+
+1. Renomeie a imagem desejada do estádio para `tv-bg.png` ou `tv-bg.jpg`.
+2. Arraste e solte o arquivo de imagem diretamente para dentro desta pasta 'public' usando o gerenciador de arquivos lateral esquerdo do AI Studio.
+3. O projeto está configurado para ler automaticamente a imagem '/tv-bg.png' ou '/tv-bg.jpg' se ela estiver aqui!
+
+Bravos - Futebol de Mesa.

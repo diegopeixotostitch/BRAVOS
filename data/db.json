@@ -1,0 +1,77 @@
+{
+  "teams": [
+    {
+      "id": "t_bra",
+      "name": "Brasil",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><linearGradient id=\"braGreen\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%2300aa3c\"/><stop offset=\"100%\" stop-color=\"%23006c24\"/></linearGradient><linearGradient id=\"braGold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23ffea00\"/><stop offset=\"100%\" stop-color=\"%23ffb600\"/></linearGradient><radialGradient id=\"braBlue\" cx=\"40%\" cy=\"40%\" r=\"60%\"><stop offset=\"0%\" stop-color=\"%230047bb\"/><stop offset=\"60%\" stop-color=\"%23002277\"/><stop offset=\"100%\" stop-color=\"%23001144\"/></radialGradient><linearGradient id=\"gloss\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23ffffff\" stop-opacity=\"0.4\"/><stop offset=\"50%\" stop-color=\"%23ffffff\" stop-opacity=\"0.0\"/></linearGradient></defs><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"url(%23braGreen)\" stroke=\"%23ffffff\" stroke-width=\"2\"/><path d=\"M 50 18 L 82 50 L 50 82 L 18 50 Z\" fill=\"url(%23braGold)\" stroke=\"%23ffffff\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"50\" r=\"17\" fill=\"url(%23braBlue)\" stroke=\"%23ffea00\" stroke-width=\"1.5\"/><path d=\"M 33.5 53 C 38 48, 62 44, 66.5 47\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"45\" cy=\"58\" r=\"0.75\" fill=\"%23ffffff\"/><circle cx=\"48\" cy=\"61\" r=\"0.75\" fill=\"%23ffffff\"/><circle cx=\"52\" cy=\"60\" r=\"0.75\" fill=\"%23ffffff\"/><circle cx=\"55\" cy=\"57\" r=\"0.75\" fill=\"%23ffffff\"/><circle cx=\"50\" cy=\"55\" r=\"0.5\" fill=\"%23ffffff\"/><path d=\"M 5 35 A 48 48 0 0 1 95 35 Q 50 48 5 35 Z\" fill=\"url(%23gloss)\" opacity=\"0.6\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    },
+    {
+      "id": "t_ger",
+      "name": "Alemanha",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><clipPath id=\"circleView\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></clipPath><linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23ffd600\"/><stop offset=\"100%\" stop-color=\"%23cfae00\"/></linearGradient><linearGradient id=\"red\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23dd0000\"/><stop offset=\"100%\" stop-color=\"%23a00000\"/></linearGradient><linearGradient id=\"black\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23222222\"/><stop offset=\"100%\" stop-color=\"%23000000\"/></linearGradient></defs><g clip-path=\"url(%23circleView)\"><rect width=\"100\" height=\"33.3\" fill=\"url(%23black)\"/><rect y=\"33.3\" width=\"100\" height=\"33.3\" fill=\"url(%23red)\"/><rect y=\"66.6\" width=\"100\" height=\"33.4\" fill=\"url(%23gold)\"/></g><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    },
+    {
+      "id": "t_arg",
+      "name": "Argentina",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><clipPath id=\"circleView\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></clipPath><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%238dc8f8\"/><stop offset=\"100%\" stop-color=\"%235697d0\"/></linearGradient><linearGradient id=\"sun\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23f6b40e\"/><stop offset=\"100%\" stop-color=\"%23d09200\"/></linearGradient></defs><g clip-path=\"url(%23circleView)\"><rect width=\"100\" height=\"33.3\" fill=\"url(%23sky)\"/><rect y=\"33.3\" width=\"100\" height=\"33.3\" fill=\"%23ffffff\"/><rect y=\"66.6\" width=\"100\" height=\"33.4\" fill=\"url(%23sky)\"/><circle cx=\"50\" cy=\"50\" r=\"8\" fill=\"url(%23sun)\"/><path d=\"M50 38 L50 62 M38 50 L62 50 M41 41 L59 59 M41 59 L59 41\" stroke=\"url(%23sun)\" stroke-width=\"1.5\"/></g><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    },
+    {
+      "id": "t_esp",
+      "name": "Espanha",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><clipPath id=\"circleView\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></clipPath><linearGradient id=\"red\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23d6001c\"/><stop offset=\"100%\" stop-color=\"%23a00010\"/></linearGradient><linearGradient id=\"yellow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23ffd600\"/><stop offset=\"100%\" stop-color=\"%23cfae00\"/></linearGradient></defs><g clip-path=\"url(%23circleView)\"><rect width=\"100\" height=\"25\" fill=\"url(%23red)\"/><rect y=\"25\" width=\"100\" height=\"50\" fill=\"url(%23yellow)\"/><rect y=\"75\" width=\"100\" height=\"25\" fill=\"url(%23red)\"/><circle cx=\"35\" cy=\"50\" r=\"7\" fill=\"none\" stroke=\"url(%23red)\" stroke-width=\"2\"/><path d=\"M35 40 L35 43 M32 41 L38 41\" stroke=\"url(%23red)\" stroke-width=\"1.5\"/></g><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    },
+    {
+      "id": "t_fra",
+      "name": "França",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><clipPath id=\"circleView\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></clipPath><linearGradient id=\"blue\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23002395\"/><stop offset=\"100%\" stop-color=\"%23001550\"/></linearGradient><linearGradient id=\"red\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23ed2939\"/><stop offset=\"100%\" stop-color=\"%23b01520\"/></linearGradient></defs><g clip-path=\"url(%23circleView)\"><rect width=\"33.3\" height=\"100\" fill=\"url(%23blue)\"/><rect x=\"33.3\" width=\"33.3\" height=\"100\" fill=\"%23ffffff\"/><rect x=\"66.6\" width=\"33.4\" height=\"100\" fill=\"url(%23red)\"/></g><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    },
+    {
+      "id": "t_eng",
+      "name": "Inglaterra",
+      "flag_path": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><defs><clipPath id=\"circleView\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></clipPath><linearGradient id=\"red\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"%23cf142b\"/><stop offset=\"100%\" stop-color=\"%239c081a\"/></linearGradient></defs><g clip-path=\"url(%23circleView)\"><rect width=\"100\" height=\"100\" fill=\"%23ffffff\"/><rect x=\"42\" width=\"16\" height=\"100\" fill=\"url(%23red)\"/><rect y=\"42\" width=\"100\" height=\"16\" fill=\"url(%23red)\"/></g><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/></svg>",
+      "created_at": "2026-06-23T21:45:00.000Z",
+      "updated_at": "2026-06-23T21:45:00.000Z"
+    }
+  ],
+  "players": [],
+  "matches": [],
+  "goals": [],
+  "settings": [
+    {
+      "id": "s_1",
+      "key": "tv_mode",
+      "value": "live"
+    },
+    {
+      "id": "s_2",
+      "key": "tv_auto_rotate",
+      "value": "false"
+    },
+    {
+      "id": "s_3",
+      "key": "tv_rotate_interval",
+      "value": "15"
+    },
+    {
+      "id": "s_4",
+      "key": "tournament_name",
+      "value": "Futebol dos Bravos"
+    },
+    {
+      "id": "s_5",
+      "key": "tv_theme",
+      "value": "neon_cyber"
+    }
+  ],
+  "cards": []
+}

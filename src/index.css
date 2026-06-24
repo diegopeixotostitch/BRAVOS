@@ -1,0 +1,169 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Outfit", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-blue-50: #f0f3ff;
+  --color-blue-100: #e1e6fe;
+  --color-blue-200: #c3cbfe;
+  --color-blue-300: #93a1fd;
+  --color-blue-400: #596bfb;
+  --color-blue-500: #293df6;
+  --color-blue-600: #0026D9; /* Bravos Electric Blue */
+  --color-blue-700: #001fbf;
+  --color-blue-800: #001799;
+  --color-blue-900: #00117a;
+  --color-blue-950: #000742;
+}
+
+/* Base resets & styled scrollbars for immersive sports theme */
+body {
+  background-color: #0E0E0E; /* Bravos Deep Dark Charcoal */
+  color: #f1f5f9; /* slate-100 */
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Custom glow classes for monospaced scoreboard integers */
+.text-glow {
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.45);
+}
+
+.neon-text-glow {
+  text-shadow: 0 0 40px rgba(59, 130, 246, 0.8), 0 0 80px rgba(99, 102, 241, 0.6);
+}
+
+/* Fade In entries animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Slow spin logo animations */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 12s linear infinite;
+}
+
+/* Customized scrollbars for table views */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+/* Dot grid overlay for immersive background */
+.bg-mesh-texture {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Ocultar por padrão no navegador */
+.print-report-only {
+  display: none;
+}
+
+@media print {
+  /* Ocultar tudo que pertence ao dashboard */
+  #full-dashboard-grid, 
+  #live-modal, 
+  header, 
+  aside,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  
+  /* Exibir a seção de impressão */
+  .print-report-only {
+    display: block !important;
+    color: #000 !important;
+    background: #fff !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+  }
+  
+  /* Estilos específicos para tabelas impressas */
+  .print-report-only table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    page-break-inside: avoid;
+  }
+  
+  .print-report-only th, 
+  .print-report-only td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+    color: #000;
+  }
+  
+  .print-report-only th {
+    background-color: #f2f2f2 !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .print-report-only h1 {
+    font-size: 24px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    text-align: center;
+    color: #000 !important;
+  }
+  
+  .print-report-only h2 {
+    font-size: 18px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 5px;
+    color: #000 !important;
+  }
+  
+  /* Evitar quebras indesejadas */
+  .print-section {
+    page-break-inside: avoid;
+  }
+}
