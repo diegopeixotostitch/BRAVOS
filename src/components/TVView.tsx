@@ -10,9 +10,10 @@ import {
   Award, 
   ChevronRight, 
   Palette,
-  RefreshCw
+  RefreshCw,
+  Star
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Team, Player, Match, Goal, MatchCard } from '../types';
 import { calculateStandings, calculateTopScorers } from '../utils/calculations';
 
@@ -30,6 +31,93 @@ const SoccerBallIcon = ({ className = 'w-4 h-4', style }: { className?: string; 
     }}
   />
 );
+
+interface FloatingDockItem {
+  title: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  active: boolean;
+}
+
+// Componente de Dock de Ícones macOS-style com Ampliação por Proximidade (Floating Dock)
+function FloatingDock({
+  items
+}: {
+  items: FloatingDockItem[];
+}) {
+  const mouseX = useMotionValue(Infinity);
+
+  return (
+    <motion.div
+      onMouseMove={(e) => mouseX.set(e.pageX)}
+      onMouseLeave={() => mouseX.set(Infinity)}
+      className="flex h-16 items-end gap-3.5 rounded-2xl bg-slate-950/60 border border-white/5 px-4 pb-2.5 shadow-2xl backdrop-blur-xl relative z-50 transition-all select-none"
+    >
+      {items.map((item, idx) => (
+        <FloatingDockIcon key={idx} mouseX={mouseX} item={item} />
+      ))}
+    </motion.div>
+  );
+}
+
+function FloatingDockIcon({
+  mouseX,
+  item
+}: {
+  mouseX: any;
+  item: FloatingDockItem;
+  key?: React.Key;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const distance = useTransform(mouseX, (val: number) => {
+    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
+    return val - bounds.x - bounds.width / 2;
+  });
+
+  // Mapeamento da distância (entre -150px e +150px) para o tamanho do container (entre 40px e 56px)
+  const sizeTransform = useTransform(distance, [-150, 0, 150], [40, 56, 40]);
+  const size = useSpring(sizeTransform, {
+    mass: 0.1,
+    stiffness: 150,
+    damping: 12,
+  });
+
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div className="relative">
+      <motion.div
+        ref={ref}
+        style={{ width: size, height: size }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={item.onClick}
+        className={`flex items-center justify-center rounded-full border transition-all duration-200 cursor-pointer select-none active:scale-95 ${
+          item.active
+            ? 'bg-[#0026D9] border-[#0026D9] text-white shadow-lg shadow-[#0026D9]/40'
+            : 'bg-slate-900 border-white/5 text-slate-400 hover:text-white hover:bg-slate-800'
+        }`}
+      >
+        <div className="flex h-5 w-5 items-center justify-center shrink-0">
+          {item.icon}
+        </div>
+      </motion.div>
+      <AnimatePresence>
+        {hovered && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 2, x: '-50%' }}
+            className="absolute left-1/2 top-[-36px] -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-950 border border-white/10 px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-200 shadow-xl"
+          >
+            {item.title}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 interface TVViewProps {
   teams: Team[];
@@ -140,6 +228,48 @@ export default function TVView({
   const handleBackToDashboard = () => {
     window.location.hash = '#/dashboard';
   };
+
+  const dockItems: FloatingDockItem[] = [
+    {
+      title: "Ao Vivo",
+      icon: <CircleDot className="w-5 h-5" />,
+      onClick: () => {
+        setTvOverlayMode('none');
+        try {
+          const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+          bc.postMessage({ type: 'tv_display_mode', mode: 'live' });
+          bc.close();
+        } catch {}
+      },
+      active: tvOverlayMode === 'none'
+    },
+    {
+      title: "Classificação",
+      icon: <Trophy className="w-5 h-5" />,
+      onClick: () => {
+        setTvOverlayMode('standings');
+        try {
+          const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+          bc.postMessage({ type: 'tv_display_mode', mode: 'standings' });
+          bc.close();
+        } catch {}
+      },
+      active: tvOverlayMode === 'standings'
+    },
+    {
+      title: "Artilheiros",
+      icon: <Star className="w-5 h-5" />,
+      onClick: () => {
+        setTvOverlayMode('scorers');
+        try {
+          const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+          bc.postMessage({ type: 'tv_display_mode', mode: 'scorers' });
+          bc.close();
+        } catch {}
+      },
+      active: tvOverlayMode === 'scorers'
+    }
+  ];
 
   // Cálculos dinâmicos
   const standings = calculateStandings(teams, matches);
@@ -322,6 +452,11 @@ export default function TVView({
           <div className="font-headline font-black uppercase text-2xl lg:text-3.5xl tracking-tighter italic text-slate-100 pr-8 py-1 select-none leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
             Mundial de Seleções
           </div>
+        </div>
+
+        {/* Dock Flutuante no Centro */}
+        <div className="flex justify-center flex-1 mx-4">
+          <FloatingDock items={dockItems} />
         </div>
 
         {/* Logo de Transmissão da TV (public/bravo.png) com o nome PIEDADE alinhado exatamente embaixo da logotipo, bem próximo e em branco */}

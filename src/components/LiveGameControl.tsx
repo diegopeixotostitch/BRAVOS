@@ -46,18 +46,7 @@ export default function LiveGameControl({
   showAlert,
   showConfirm
 }: LiveGameControlProps) {
-  
-  // Estado do modo de exibição do telão, controlado pelo operador
-  const [tvDisplayMode, setTvDisplayMode] = useState<'live' | 'standings' | 'scorers'>('live');
 
-  const handleSetTvMode = (mode: 'live' | 'standings' | 'scorers') => {
-    setTvDisplayMode(mode);
-    try {
-      const bc = new BroadcastChannel('futebol_dos_bravos_channel');
-      bc.postMessage({ type: 'tv_display_mode', mode });
-      bc.close();
-    } catch (e) { /* sem suporte */ }
-  };
 
   // Buscar a partida atualmente definida como "live" (Em Andamento)
   const currentLiveMatch = matches.find((m) => m.status === 'live' || m.is_current_match);
@@ -239,44 +228,7 @@ export default function LiveGameControl({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 self-start sm:self-auto">
-            {/* Seletor de Modo do Telão */}
-            <div className="flex items-center gap-1.5 bg-slate-950/60 border border-white/5 rounded-2xl p-1.5">
-              <button
-                onClick={() => handleSetTvMode('live')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
-                  tvDisplayMode === 'live'
-                    ? 'bg-red-600/80 text-white shadow-lg shadow-red-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                }`}
-              >
-                <CircleDot className="w-3 h-3" />
-                Ao Vivo
-              </button>
-              <button
-                onClick={() => handleSetTvMode('standings')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
-                  tvDisplayMode === 'standings'
-                    ? 'bg-blue-600/80 text-white shadow-lg shadow-blue-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                }`}
-              >
-                <Trophy className="w-3 h-3" />
-                Classificação
-              </button>
-              <button
-                onClick={() => handleSetTvMode('scorers')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
-                  tvDisplayMode === 'scorers'
-                    ? 'bg-amber-500/80 text-slate-950 shadow-lg shadow-amber-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                }`}
-              >
-                <Star className="w-3 h-3" />
-                Artilheiros
-              </button>
-            </div>
-
+          <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
             <button 
               onClick={onOpenTV}
               className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-headline font-black text-xs uppercase italic tracking-wider rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer flex items-center gap-2"
