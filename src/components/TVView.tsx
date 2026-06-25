@@ -59,6 +59,7 @@ export default function TVView({
   const [activeTab, setActiveTab] = useState<'classificacao' | 'artilharia'>('classificacao');
   const [goalOverlay, setGoalOverlay] = useState<{ active: boolean; scorer: string; team: string; logoUrl?: string } | null>(null);
   const [logoError, setLogoError] = useState(false);
+  const [tvOverlayMode, setTvOverlayMode] = useState<'none' | 'standings' | 'scorers'>('none');
 
   // Alternador automático de destaque entre tabela e artilharia na parte inferior do modo live
   useEffect(() => {
@@ -120,6 +121,8 @@ export default function TVView({
               setShowGoalVideo(true);
             }, 6000);
           }
+        } else if (e.data && e.data.type === 'tv_display_mode') {
+          setTvOverlayMode(e.data.mode === 'live' ? 'none' : e.data.mode);
         }
       };
 
@@ -311,7 +314,7 @@ export default function TVView({
       </button>
 
       {/* CABEÇALHO DA TRANSMISSÃO */}
-      <header className="flex justify-between items-center w-full px-16 py-6 z-20 absolute top-0 left-0">
+      <header className="flex justify-between items-center w-full px-16 py-6 z-50 absolute top-0 left-0">
         <div className="flex flex-col">
           <div className="font-mono text-[10px] tracking-[0.3em] uppercase font-black text-slate-400 leading-snug">
             FUTEBOL DOS BRAVOS - PIEDADE
@@ -1505,7 +1508,180 @@ export default function TVView({
 
       </main>
 
+      <AnimatePresence>
+        {tvOverlayMode === 'standings' && (
+          <motion.div
+            key="standings-overlay"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="fixed inset-0 z-40 flex flex-col w-screen h-screen pt-28 pb-14 px-16 justify-between items-stretch bg-slate-950/80 backdrop-blur-2xl select-none"
+          >
+            <div className={`${theme.cardStyle} rounded-3xl p-8 flex flex-col gap-6 flex-1 overflow-hidden shadow-[0_0_50px_rgba(0,38,217,0.2)]`}>
+              <div className="flex justify-between items-center border-b border-white/10 pb-5 shrink-0">
+                <h2 className="text-3xl font-black uppercase tracking-tighter italic font-headline flex items-center gap-3.5 text-slate-100">
+                  <Trophy className={`${theme.accentColor} w-8 h-8 animate-pulse`} /> Classificação Geral
+                </h2>
+                <span className="text-xs uppercase font-bold tracking-widest text-[#00f0ff] font-mono bg-blue-500/10 border border-blue-500/30 px-5 py-2 rounded-full">
+                  Mundial de Seleções
+                </span>
+              </div>
 
+              <div className="flex-1 overflow-y-auto pr-2">
+                <table className="w-full text-left text-sm font-mono border-collapse min-w-[800px]">
+                  <thead>
+                    <tr className="border-b border-white/10 text-slate-400 uppercase text-xs font-black tracking-widest py-4 select-none">
+                      <th className="py-4 px-4 text-center w-20">POS</th>
+                      <th className="py-4 px-4">SELEÇÃO / EQUIPE</th>
+                      <th className="py-4 px-4 text-center">PTS</th>
+                      <th className="py-4 px-4 text-center">J</th>
+                      <th className="py-4 px-4 text-center">V</th>
+                      <th className="py-4 px-4 text-center">E</th>
+                      <th className="py-4 px-4 text-center">D</th>
+                      <th className="py-4 px-4 text-center">GP</th>
+                      <th className="py-4 px-4 text-center">GC</th>
+                      <th className="py-4 px-4 text-center">SG</th>
+                      <th className="py-4 px-4 text-right">APROV.</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-slate-300 divide-y divide-white/5 text-base">
+                    {standings.map((row, idx) => {
+                      const isFirst = idx === 0;
+                      const isSecond = idx === 1;
+                      const isThird = idx === 2;
+                      
+                      let posBg = "text-slate-400";
+                      let rowBg = "hover:bg-white/5 transition-colors";
+
+                      if (isFirst) {
+                        posBg = "text-amber-400 font-black drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]";
+                        rowBg = "bg-amber-500/5 border-l-4 border-l-amber-400 font-bold hover:bg-amber-500/10 transition-colors";
+                      } else if (isSecond) {
+                        posBg = "text-slate-300 font-black";
+                        rowBg = "bg-slate-300/5 border-l-4 border-l-slate-300 font-bold hover:bg-slate-300/10 transition-colors";
+                      } else if (isThird) {
+                        posBg = "text-amber-600 font-black";
+                        rowBg = "bg-amber-600/5 border-l-4 border-l-amber-600 font-bold hover:bg-amber-600/10 transition-colors";
+                      }
+
+                      return (
+                        <tr key={row.team.id} className={rowBg}>
+                          <td className="py-4 px-4 text-center">
+                            <span className={`text-lg ${posBg}`}>{idx + 1}</span>
+                          </td>
+                          <td className="py-4 px-4 font-sans">
+                            <div className="flex items-center gap-4">
+                              {row.team.flag_path && (
+                                <span className="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-white/20 shadow-md">
+                                  <img src={row.team.flag_path} className="w-full h-full object-cover scale-105" alt="" referrerPolicy="no-referrer" />
+                                </span>
+                              )}
+                              <span className="font-headline font-black uppercase text-lg tracking-tight italic text-slate-100">{row.team.name}</span>
+                            </div>
+                          </td>
+                          <td className={`py-4 px-4 text-center font-black text-xl ${isFirst ? 'text-amber-400' : 'text-white'}`}>{row.points}</td>
+                          <td className="py-4 px-4 text-center font-bold text-slate-400">{row.played}</td>
+                          <td className="py-4 px-4 text-center text-slate-300">{row.wins}</td>
+                          <td className="py-4 px-4 text-center text-slate-450">{row.draws}</td>
+                          <td className="py-4 px-4 text-center text-slate-455">{row.losses}</td>
+                          <td className="py-4 px-4 text-center text-slate-300">{row.goalsFor}</td>
+                          <td className="py-4 px-4 text-center text-slate-455">{row.goalsAgainst}</td>
+                          <td className={`py-4 px-4 text-center font-black text-lg ${row.goalDifference > 0 ? 'text-blue-400' : row.goalDifference < 0 ? 'text-rose-455' : 'text-slate-400'}`}>
+                            {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
+                          </td>
+                          <td className="py-4 px-4 text-right font-bold text-slate-300">{row.effectiveness}%</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {tvOverlayMode === 'scorers' && (() => {
+          const fullScorers = calculateTopScorers(teams, players, matches, goals).slice(0, 10);
+          return (
+            <motion.div
+              key="scorers-overlay"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 30 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="fixed inset-0 z-40 flex flex-col w-screen h-screen pt-28 pb-14 px-16 justify-between items-stretch bg-slate-950/80 backdrop-blur-2xl select-none"
+            >
+              <div className={`${theme.cardStyle} rounded-3xl p-8 flex flex-col gap-6 flex-1 overflow-hidden shadow-[0_0_50px_rgba(0,38,217,0.2)]`}>
+                <div className="flex justify-between items-center border-b border-white/10 pb-5 shrink-0">
+                  <h2 className="text-3xl font-black uppercase tracking-tighter italic font-headline flex items-center gap-3.5 text-slate-100">
+                    <Award className={`${theme.accentColor} w-8 h-8 animate-pulse`} /> Goleadores & Artilharia
+                  </h2>
+                  <span className="text-xs uppercase font-bold tracking-widest text-[#00f0ff] font-mono bg-blue-500/10 border border-blue-500/30 px-5 py-2 rounded-full">
+                    Recordes Oficiais
+                  </span>
+                </div>
+
+                <div className="flex-1 overflow-y-auto pr-2 flex flex-col gap-3 justify-start">
+                  {fullScorers.length === 0 ? (
+                    <div className="py-32 text-center text-slate-500 font-sans font-medium italic text-lg">
+                      Nenhum gol registrado até o momento.
+                    </div>
+                  ) : (
+                    fullScorers.map((row, idx) => {
+                      const isFirst = idx === 0;
+                      const rankColors = [
+                        'bg-amber-400 text-slate-900 font-black border border-amber-300 shadow-[0_0_15px_rgba(251,191,36,0.45)]',
+                        'bg-slate-300 text-slate-900 font-black border border-slate-200',
+                        'bg-amber-600 text-slate-100 font-bold border border-amber-500'
+                      ];
+
+                      return (
+                        <div
+                          key={row.player.id}
+                          className={`flex justify-between items-center px-6 py-4 rounded-2xl border transition-all ${
+                            isFirst
+                              ? 'bg-blue-600/15 border-blue-500/30 text-white'
+                              : 'bg-slate-950/40 border-white/5 hover:border-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-5 text-base font-sans min-w-0">
+                            <span className={`w-8 h-8 rounded-xl text-sm flex items-center justify-center shrink-0 ${
+                              rankColors[idx] || 'bg-slate-900 border border-white/10 text-slate-400 font-mono font-bold'
+                            }`}>
+                              {idx + 1}
+                            </span>
+
+                            {row.team.flag_path && (
+                              <span className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-white/15 shadow-sm">
+                                <img src={row.team.flag_path} className="w-full h-full object-cover scale-105" alt="" referrerPolicy="no-referrer" />
+                              </span>
+                            )}
+
+                            <div className="flex flex-col min-w-0 text-left">
+                              <span className="font-bold text-slate-100 text-lg leading-snug">{row.player.name}</span>
+                              <span className="font-headline font-black uppercase text-[10.5px] text-slate-400 tracking-wider italic leading-normal">
+                                {row.team.name} ({row.player.position})
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 shrink-0">
+                            <SoccerBallIcon className="w-6 h-6 animate-pulse" />
+                            <span className={`font-mono text-xl font-black ${isFirst ? theme.accentColor : 'text-white'}`}>
+                              {row.goals} <span className="text-xs text-slate-500 font-normal">GOLS</span>
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* OVERLAY SPLASH ANIMADO COM GEMINI MOTION EM CASO DE GOL */}
       <AnimatePresence>

@@ -279,6 +279,21 @@ export default function App() {
     fetchData();
   };
 
+  // Editar Jogador Isolado
+  const handleUpdatePlayer = async (id: string, data: Partial<Player>) => {
+    const res = await fetch(`/api/players/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+      throw new Error('Falha ao atualizar atleta.');
+    }
+
+    fetchData();
+  };
+
   // Deletar Jogador Isolado
   const handleDeletePlayer = async (id: string) => {
     const res = await fetch(`/api/players/${id}`, {
@@ -546,10 +561,11 @@ export default function App() {
           )}
 
           {currentTab === 'players' && (
-            <PlayersView 
+          <PlayersView 
               teams={teams}
               players={players}
               onAddPlayer={handleAddPlayer}
+              onUpdatePlayer={handleUpdatePlayer}
               onDeletePlayer={handleDeletePlayer}
               showAlert={showAlert}
               showConfirm={showConfirm}

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Activity, 
   Tv, 
@@ -6,7 +6,9 @@ import {
   Award,
   CircleDot,
   CheckCircle,
-  History
+  History,
+  Trophy,
+  Star
 } from 'lucide-react';
 import { Team, Player, Match, Goal, MatchCard } from '../types';
 
@@ -45,6 +47,18 @@ export default function LiveGameControl({
   showConfirm
 }: LiveGameControlProps) {
   
+  // Estado do modo de exibição do telão, controlado pelo operador
+  const [tvDisplayMode, setTvDisplayMode] = useState<'live' | 'standings' | 'scorers'>('live');
+
+  const handleSetTvMode = (mode: 'live' | 'standings' | 'scorers') => {
+    setTvDisplayMode(mode);
+    try {
+      const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+      bc.postMessage({ type: 'tv_display_mode', mode });
+      bc.close();
+    } catch (e) { /* sem suporte */ }
+  };
+
   // Buscar a partida atualmente definida como "live" (Em Andamento)
   const currentLiveMatch = matches.find((m) => m.status === 'live' || m.is_current_match);
 
@@ -164,7 +178,8 @@ export default function LiveGameControl({
     }
   };
 
-  // Atalhos de teclado para o operador (Pilar 1)
+  // Atalhos de teclado para o operador — suporta até 6 jogadores por time
+  // Mandante: teclas 1-6 | Visitante: teclas 7, 8, 9, 0, q, w
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
@@ -174,34 +189,23 @@ export default function LiveGameControl({
         activeEl.tagName === 'TEXTAREA'
       );
       if (isTyping) return;
-
-      const key = e.key;
       if (!currentLiveMatch) return;
 
-      // Atalhos numéricos directos de 1 a 0 para os 5 primeiros atletas
-      if (key >= '1' && key <= '9') {
-        const num = Number(key);
+      const key = e.key.toLowerCase();
+
+      // Mandante: 1-6 -> índices 0-5
+      if (key >= '1' && key <= '6') {
         e.preventDefault();
-        if (num >= 1 && num <= 5) {
-          // Mandante jogador index 0..4
-          const pIndex = num - 1;
-          if (homePlayers[pIndex]) {
-            handleDirectGoal(currentLiveMatch.home_team_id, homePlayers[pIndex].id);
-          }
-        } else {
-          // Visitante jogador index 0..3 (para chaves 6, 7, 8, 9)
-          const pIndex = num - 6; // 6 -> index 0, 7 -> index 1, etc.
-          if (awayPlayers[pIndex]) {
-            handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[pIndex].id);
-          }
-        }
-      } else if (key === '0') {
-        e.preventDefault();
-        // Visitante jogador index 4 (chave 0)
-        if (awayPlayers[4]) {
-          handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[4].id);
-        }
+        const idx = Number(key) - 1;
+        if (homePlayers[idx]) handleDirectGoal(currentLiveMatch.home_team_id, homePlayers[idx].id);
       }
+      // Visitante: 7-0 -> índices 0-3, q -> índice 4, w -> índice 5
+      else if (key === '7') { e.preventDefault(); if (awayPlayers[0]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[0].id); }
+      else if (key === '8') { e.preventDefault(); if (awayPlayers[1]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[1].id); }
+      else if (key === '9') { e.preventDefault(); if (awayPlayers[2]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[2].id); }
+      else if (key === '0') { e.preventDefault(); if (awayPlayers[3]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[3].id); }
+      else if (key === 'q') { e.preventDefault(); if (awayPlayers[4]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[4].id); }
+      else if (key === 'w') { e.preventDefault(); if (awayPlayers[5]) handleDirectGoal(currentLiveMatch.away_team_id, awayPlayers[5].id); }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -231,17 +235,56 @@ export default function LiveGameControl({
               CONVERSOR E SELETOR DE JOGOS DA TV
             </h3>
             <p className="text-slate-400 text-xs mt-1 leading-normal select-none">
-              Defina de forma simples qual confronto está acontecendo agora (Jogo da Tela) e qual será o Próximo Jogo.
+              Defina qual confronto está acontecendo agora e o que será exibido no telão.
             </p>
           </div>
-          
-          <button 
-            onClick={onOpenTV}
-            className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-headline font-black text-xs uppercase italic tracking-wider rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer flex items-center gap-2 shrink-0 self-start sm:self-auto"
-          >
-            <Tv className="w-4 h-4" />
-            ABRIR TELÃO TV (TELA INTEIRA)
-          </button>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 self-start sm:self-auto">
+            {/* Seletor de Modo do Telão */}
+            <div className="flex items-center gap-1.5 bg-slate-950/60 border border-white/5 rounded-2xl p-1.5">
+              <button
+                onClick={() => handleSetTvMode('live')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
+                  tvDisplayMode === 'live'
+                    ? 'bg-red-600/80 text-white shadow-lg shadow-red-900/30'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <CircleDot className="w-3 h-3" />
+                Ao Vivo
+              </button>
+              <button
+                onClick={() => handleSetTvMode('standings')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
+                  tvDisplayMode === 'standings'
+                    ? 'bg-blue-600/80 text-white shadow-lg shadow-blue-900/30'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <Trophy className="w-3 h-3" />
+                Classificação
+              </button>
+              <button
+                onClick={() => handleSetTvMode('scorers')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider font-headline transition-all cursor-pointer ${
+                  tvDisplayMode === 'scorers'
+                    ? 'bg-amber-500/80 text-slate-950 shadow-lg shadow-amber-900/30'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <Star className="w-3 h-3" />
+                Artilheiros
+              </button>
+            </div>
+
+            <button 
+              onClick={onOpenTV}
+              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-headline font-black text-xs uppercase italic tracking-wider rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer flex items-center gap-2"
+            >
+              <Tv className="w-4 h-4" />
+              ABRIR TELÃO TV
+            </button>
+          </div>
         </div>
 
         {/* Grade de Confrontos Cadastrados */}
@@ -409,7 +452,7 @@ export default function LiveGameControl({
                 <div className="flex flex-col gap-3">
                   <h4 className="text-xs font-black uppercase tracking-wider text-blue-400 font-headline border-b border-white/5 pb-2 flex items-center justify-between">
                     <span>Elenco {homeTeam?.name}</span>
-                    <span className="text-[9px] text-slate-550 font-mono">Atalhos: [1-5] GOL</span>
+                    <span className="text-[9px] text-slate-550 font-mono">Atalhos: [1-6] GOL</span>
                   </h4>
                   <div className="flex flex-col gap-2 max-h-[350px] overflow-y-auto pr-1 scrollbar-thin">
                     {homePlayers.length === 0 ? (
@@ -418,7 +461,7 @@ export default function LiveGameControl({
                       homePlayers.map((player, index) => (
                         <div key={player.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/40 border border-white/5 hover:border-blue-500/20 transition-all text-xs">
                           <div className="flex items-center gap-2 min-w-0">
-                            {index < 5 ? (
+                            {index < 6 ? (
                               <span className="bg-blue-600 text-white text-[8px] font-black font-mono w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 border border-slate-950 select-none shadow">
                                 {index + 1}
                               </span>
@@ -464,22 +507,24 @@ export default function LiveGameControl({
                 <div className="flex flex-col gap-3 border-t md:border-t-0 md:border-l border-white/5 pt-4 md:pt-0 md:pl-6">
                   <h4 className="text-xs font-black uppercase tracking-wider text-indigo-400 font-headline border-b border-white/5 pb-2 flex items-center justify-between">
                     <span>Elenco {awayTeam?.name}</span>
-                    <span className="text-[9px] text-slate-550 font-mono">Atalhos: [6-0] GOL</span>
+                    <span className="text-[9px] text-slate-550 font-mono">Atalhos: [7-0, Q, W] GOL</span>
                   </h4>
                   <div className="flex flex-col gap-2 max-h-[350px] overflow-y-auto pr-1 scrollbar-thin">
                     {awayPlayers.length === 0 ? (
                       <span className="text-xs text-slate-555 py-4 font-medium italic">Nenhum jogador cadastrado.</span>
                     ) : (
-                      awayPlayers.map((player, index) => (
-                        <div key={player.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/40 border border-white/5 hover:border-indigo-500/20 transition-all text-xs">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {index < 5 ? (
-                              <span className="bg-indigo-600 text-white text-[8px] font-black font-mono w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 border border-slate-950 select-none shadow">
-                                {index === 4 ? '0' : index + 6}
-                              </span>
-                            ) : (
-                              <span className="w-4.5 h-4.5 shrink-0 block"></span>
-                            )}
+                      awayPlayers.map((player, index) => {
+                        const shortcutLabels = ['7', '8', '9', '0', 'Q', 'W'];
+                        return (
+                          <div key={player.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/40 border border-white/5 hover:border-indigo-500/20 transition-all text-xs">
+                            <div className="flex items-center gap-2 min-w-0">
+                              {index < 6 ? (
+                                <span className="bg-indigo-600 text-white text-[8px] font-black font-mono w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 border border-slate-950 select-none shadow">
+                                  {shortcutLabels[index]}
+                                </span>
+                              ) : (
+                                <span className="w-4.5 h-4.5 shrink-0 block"></span>
+                              )}
                             <div className="flex flex-col min-w-0">
                               <span className="font-bold text-slate-200 truncate">{player.name}</span>
                               <span className="text-[9px] text-slate-500 font-mono uppercase font-bold">{player.position}</span>
@@ -509,9 +554,11 @@ export default function LiveGameControl({
                               🟥
                             </button>
                           </div>
-                        </div>
-                      ))
-                    )}
+                          </div>
+                         );
+                       })
+                     )}
+
                   </div>
                 </div>
 

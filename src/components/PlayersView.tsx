@@ -7,7 +7,9 @@ import {
   Search, 
   Check, 
   Shield, 
-  AlertTriangle 
+  AlertTriangle,
+  Pencil,
+  X
 } from 'lucide-react';
 import { Team, Player } from '../types';
 
@@ -15,6 +17,7 @@ interface PlayersViewProps {
   teams: Team[];
   players: Player[];
   onAddPlayer: (player: Omit<Player, 'id' | 'created_at' | 'updated_at'>) => Promise<any>;
+  onUpdatePlayer: (id: string, data: Partial<Player>) => Promise<any>;
   onDeletePlayer: (id: string) => Promise<any>;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
@@ -24,6 +27,7 @@ export default function PlayersView({
   teams,
   players,
   onAddPlayer,
+  onUpdatePlayer,
   onDeletePlayer,
   showAlert,
   showConfirm
@@ -38,9 +42,43 @@ export default function PlayersView({
   // Estado para Modal de Confirmação de Exclusão de Atleta
   const [deleteConfirmPlayer, setDeleteConfirmPlayer] = useState<Player | null>(null);
 
+  // Estado para Modal de Edição de Atleta
+  const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPosition, setEditPosition] = useState('Defensor');
+  const [editIsStarter, setEditIsStarter] = useState(true);
+
+  const handleEditClick = (player: Player) => {
+    setEditingPlayer(player);
+    setEditName(player.name);
+    setEditPosition(player.position);
+    setEditIsStarter(player.is_starter);
+  };
+
+  const handleEditSubmit = async () => {
+    if (!editingPlayer) return;
+    if (!editName.trim()) {
+      showAlert('Atenção', 'O nome do atleta não pode ficar vazio.');
+      return;
+    }
+    try {
+      await onUpdatePlayer(editingPlayer.id, {
+        name: editName.trim(),
+        position: editPosition,
+        is_goalkeeper: editPosition === 'Goleiro',
+        is_starter: editIsStarter,
+        is_reserve: !editIsStarter
+      });
+      setEditingPlayer(null);
+      showAlert('Sucesso', 'Atleta atualizado com sucesso!');
+    } catch (err: any) {
+      showAlert('Erro', 'Erro ao atualizar atleta: ' + err.message);
+    }
+  };
+
   // Impedir rolagem da página de fundo quando o modal de confirmação estiver aberto
   useEffect(() => {
-    if (deleteConfirmPlayer) {
+    if (deleteConfirmPlayer || editingPlayer) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -48,7 +86,7 @@ export default function PlayersView({
     return () => {
       document.body.style.overflow = '';
     };
-  }, [deleteConfirmPlayer]);
+  }, [deleteConfirmPlayer, editingPlayer]);
 
   // Certificar que o time selecionado inicial mude quando a lista de seleções for carregada ou atualizada
   useEffect(() => {
@@ -318,13 +356,22 @@ export default function PlayersView({
                           )}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => handleDeleteClick(player)}
-                            className="p-1.5 rounded-lg hover:bg-slate-850/60 text-slate-400 hover:text-red-400 transition-all cursor-pointer inline-flex items-center justify-center"
-                            title="Remover jogador"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => handleEditClick(player)}
+                              className="p-1.5 rounded-lg hover:bg-blue-500/15 text-slate-400 hover:text-blue-400 transition-all cursor-pointer inline-flex items-center justify-center"
+                              title="Editar jogador"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(player)}
+                              className="p-1.5 rounded-lg hover:bg-slate-850/60 text-slate-400 hover:text-red-400 transition-all cursor-pointer inline-flex items-center justify-center"
+                              title="Remover jogador"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -335,6 +382,93 @@ export default function PlayersView({
           </div>
         </div>
       </div>
+
+      {/* Modal de Edição de Atleta */}
+      {editingPlayer && createPortal(
+        <div id="edit-player-modal" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in text-left">
+          <div className="bg-slate-900 border border-[#0026D9]/30 rounded-3xl max-w-md w-full p-6 shadow-2xl relative overflow-hidden flex flex-col gap-5">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-bl-full pointer-events-none"></div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  <Pencil className="w-5 h-5" />
+                </div>
+                <div>
+                  <h5 className="text-lg font-black uppercase font-headline tracking-tight text-white italic leading-none">Editar Atleta</h5>
+                  <p className="text-xs text-slate-400 mt-0.5">Altere os dados do atleta abaixo</p>
+                </div>
+              </div>
+              <button onClick={() => setEditingPlayer(null)} className="p-1.5 rounded-xl text-slate-500 hover:text-white hover:bg-slate-800 transition-all cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {/* Nome */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-slate-500 tracking-widest font-mono">Nome do Atleta</label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-slate-950 border border-white/5 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-blue-500/50 transition-all placeholder:text-slate-600 text-sm"
+                  autoFocus
+                />
+              </div>
+
+              {/* Posição */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-slate-500 tracking-widest font-mono">Posição de Campo</label>
+                <select
+                  value={editPosition}
+                  onChange={(e) => setEditPosition(e.target.value)}
+                  className="bg-slate-950 border border-white/5 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none focus:border-blue-500/50 transition-all"
+                >
+                  <option value="Goleiro">Goleiro</option>
+                  <option value="Defensor">Defensor</option>
+                  <option value="Meia">Meia</option>
+                  <option value="Atacante">Atacante</option>
+                </select>
+              </div>
+
+              {/* Status */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] uppercase font-bold text-slate-500 tracking-widest font-mono">Status da Atividade</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditIsStarter(true)}
+                    className={`py-2.5 px-3 rounded-xl border text-xs font-bold uppercase transition-all cursor-pointer font-headline italic tracking-wider ${editIsStarter ? 'bg-blue-600/10 border-blue-500/30 text-blue-400' : 'border-white/5 text-slate-500'}`}
+                  >Titular</button>
+                  <button
+                    type="button"
+                    onClick={() => setEditIsStarter(false)}
+                    className={`py-2.5 px-3 rounded-xl border text-xs font-bold uppercase transition-all cursor-pointer font-headline italic tracking-wider ${!editIsStarter ? 'bg-indigo-600/10 border-indigo-500/30 text-indigo-400' : 'border-white/5 text-slate-500'}`}
+                  >Reserva</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-1">
+              <button
+                type="button"
+                onClick={() => setEditingPlayer(null)}
+                className="flex-1 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-headline font-bold uppercase tracking-wider transition-all cursor-pointer"
+              >Cancelar</button>
+              <button
+                type="button"
+                onClick={handleEditSubmit}
+                className="flex-1 py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-headline font-bold uppercase tracking-wider shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Salvar Alterações
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* Modal de Confirmação de Exclusão de Atleta */}
       {deleteConfirmPlayer && createPortal(
