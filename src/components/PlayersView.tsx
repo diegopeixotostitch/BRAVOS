@@ -21,6 +21,7 @@ interface PlayersViewProps {
   onDeletePlayer: (id: string) => Promise<any>;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
 export default function PlayersView({
@@ -30,7 +31,8 @@ export default function PlayersView({
   onUpdatePlayer,
   onDeletePlayer,
   showAlert,
-  showConfirm
+  showConfirm,
+  showToast
 }: PlayersViewProps) {
   
   // Cadastro de novo jogador isolado
@@ -70,6 +72,7 @@ export default function PlayersView({
         is_reserve: !editIsStarter
       });
       setEditingPlayer(null);
+      if (showToast) showToast('Atleta atualizado com sucesso!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao atualizar atleta: ' + err.message);
     }
@@ -134,6 +137,7 @@ export default function PlayersView({
       });
 
       setName('');
+      if (showToast) showToast('Jogador adicionado com sucesso!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro: ' + err.message);
     }
@@ -149,6 +153,7 @@ export default function PlayersView({
     try {
       await onDeletePlayer(deleteConfirmPlayer.id);
       setDeleteConfirmPlayer(null);
+      if (showToast) showToast('Jogador excluído com sucesso!', 'warning');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao excluir atleta: ' + err.message);
       setDeleteConfirmPlayer(null);

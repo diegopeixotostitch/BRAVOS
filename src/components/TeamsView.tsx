@@ -21,6 +21,7 @@ interface TeamsViewProps {
   onDeleteTeam: (id: string, force?: boolean) => Promise<any>;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
 export default function TeamsView({ 
@@ -29,7 +30,8 @@ export default function TeamsView({
   onSaveTeam, 
   onDeleteTeam,
   showAlert,
-  showConfirm
+  showConfirm,
+  showToast
 }: TeamsViewProps) {
   
   // Estado para cadastro / edição
@@ -204,6 +206,7 @@ export default function TeamsView({
       setTeamName('');
       setFlagPath('');
       setTeamPlayers([]);
+      if (showToast) showToast('Seleção salva com sucesso!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Ocorreu um erro ao salvar a seleção: ' + err.message);
     }
@@ -223,6 +226,7 @@ export default function TeamsView({
       await onDeleteTeam(deleteConfirmTeam.id, force);
       setDeleteConfirmTeam(null);
       setDeleteErrorWithMatches(null);
+      if (showToast) showToast('Seleção excluída com sucesso!', 'warning');
     } catch (err: any) {
       if (err.message && (err.message.includes('jogos') || err.message.includes('registrados'))) {
         setDeleteErrorWithMatches(err.message);

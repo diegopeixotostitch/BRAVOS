@@ -38,6 +38,7 @@ interface LiveGameControlProps {
   autoRotate?: boolean;
   rotateInterval?: number;
   tvTheme?: string;
+  showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
 export default function LiveGameControl({
@@ -59,7 +60,8 @@ export default function LiveGameControl({
   onUpdateTVSettings,
   autoRotate = false,
   rotateInterval = 15,
-  tvTheme = 'neon_cyber'
+  tvTheme = 'neon_cyber',
+  showToast
 }: LiveGameControlProps) {
 
   const [tvDisplayMode, setTvDisplayMode] = useState<'live' | 'next' | 'matches' | 'standings' | 'scorers'>(tvMode);
@@ -105,6 +107,7 @@ export default function LiveGameControl({
           rotate_interval: rotateInterval,
           tv_theme: tvTheme
         });
+        if (showToast) showToast('Modo de exibição da TV alterado!', 'success');
       } catch (err) {
         console.error('Erro ao atualizar modo da TV:', err);
       }
@@ -125,7 +128,7 @@ export default function LiveGameControl({
         is_next_match: false,
         status: 'live'
       });
-      // Suprimido o popup de sucesso por solicitação do usuário
+      if (showToast) showToast('Partida definida como JOGO DA TELA (Ao Vivo)!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao definir jogo da tela: ' + err.message);
     }
@@ -141,7 +144,7 @@ export default function LiveGameControl({
         is_current_match: false,
         status: match.status === 'live' ? 'scheduled' : match.status
       });
-      // Suprimido o popup de sucesso por solicitação do usuário
+      if (showToast) showToast('Próximo jogo configurado!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao definir próximo jogo: ' + err.message);
     }
@@ -154,7 +157,7 @@ export default function LiveGameControl({
       async () => {
         try {
           await onFinishMatch(matchId);
-          // Suprimido o popup de sucesso por solicitação do usuário
+          if (showToast) showToast('Partida encerrada com sucesso!', 'success');
         } catch (err: any) {
           showAlert('Erro', 'Erro ao finalizar o confronto: ' + err.message);
         }
@@ -187,6 +190,9 @@ export default function LiveGameControl({
         player_id: playerId
       });
       
+      const scoringPlayer = players.find(p => p.id === playerId);
+      if (showToast) showToast(`⚽ Gol registrado para ${scoringPlayer?.name || 'Jogador'}!`, 'success');
+
       // Emissor local para aviso sonoro na TV se abertas na mesma sessão
       try {
         const bc = new BroadcastChannel('futebol_dos_bravos_channel');
@@ -209,6 +215,10 @@ export default function LiveGameControl({
         player_id: playerId,
         type: cardType
       });
+      
+      const playerObj = players.find(p => p.id === playerId);
+      const cardName = cardType === 'yellow' ? '🟨 Amarelo' : cardType === 'blue' ? '🟦 Azul' : '🟥 Vermelho';
+      if (showToast) showToast(`${cardName} registrado para ${playerObj?.name || 'Jogador'}!`, 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao registrar cartão disciplinar: ' + err.message);
     }
@@ -217,6 +227,7 @@ export default function LiveGameControl({
   const handleRemoveGoal = async (id: string) => {
     try {
       await onDeleteGoal(id);
+      if (showToast) showToast('Gol removido da súmula!', 'warning');
     } catch (err: any) {
       showAlert('Erro', 'Falha ao remover gol: ' + err.message);
     }
@@ -225,6 +236,7 @@ export default function LiveGameControl({
   const handleRemoveCard = async (id: string) => {
     try {
       await onDeleteCard(id);
+      if (showToast) showToast('Cartão disciplinar removido!', 'warning');
     } catch (err: any) {
       showAlert('Erro', 'Falha ao reverter cartão: ' + err.message);
     }

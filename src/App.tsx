@@ -17,7 +17,7 @@ import SettingsView from './components/SettingsView';
 import TVView from './components/TVView';
 
 import { Team, Player, Match, Goal, MatchCard } from './types';
-import { Calendar, Users, Trophy, Tv, HelpCircle, Clock, Award, PlayCircle, Info } from 'lucide-react';
+import { Calendar, Users, Trophy, Tv, HelpCircle, Clock, Award, PlayCircle, Info, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { calculateStandings, calculateTopScorers } from './utils/calculations';
 
 export default function App() {
@@ -34,6 +34,23 @@ export default function App() {
     onConfirm: () => void;
     onCancel?: () => void;
   } | null>(null);
+
+  // Estado para notificações Toast (temporárias) na tela de operação
+  const [toasts, setToasts] = useState<{
+    id: string;
+    message: string;
+    type: 'success' | 'error' | 'info' | 'warning';
+  }[]>([]);
+
+  const showToast = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
+    const id = Math.random().toString(36).substring(2, 9);
+    setToasts((prev) => [...prev, { id, message, type }]);
+    
+    // Remover automaticamente após 3 segundos
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3000);
+  };
 
   const showAlert = (title: string, message: string, onConfirm?: () => void) => {
     setCustomDialog({
@@ -557,6 +574,7 @@ export default function App() {
               onDeleteTeam={handleDeleteTeam}
               showAlert={showAlert}
               showConfirm={showConfirm}
+              showToast={showToast}
             />
           )}
 
@@ -569,6 +587,7 @@ export default function App() {
               onDeletePlayer={handleDeletePlayer}
               showAlert={showAlert}
               showConfirm={showConfirm}
+              showToast={showToast}
             />
           )}
 
@@ -584,6 +603,7 @@ export default function App() {
               onDeleteGoal={handleDeleteGoal}
               showAlert={showAlert}
               showConfirm={showConfirm}
+              showToast={showToast}
             />
           )}
 
@@ -609,6 +629,7 @@ export default function App() {
               autoRotate={autoRotate}
               rotateInterval={rotateInterval}
               tvTheme={tvTheme}
+              showToast={showToast}
             />
           )}
 
@@ -681,10 +702,40 @@ export default function App() {
               onClearDatabase={handleClearDatabase}
               showAlert={showAlert}
               showConfirm={showConfirm}
+              showToast={showToast}
             />
           )}
 
         </main>
+      </div>
+
+      {/* Container de Toasts para Operação */}
+      <div className="fixed bottom-6 right-6 z-[999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none select-none">
+        {toasts.map((toast) => {
+          let bgClass = "bg-slate-950/95 border-emerald-500/30 border-l-emerald-500";
+          let icon = <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />;
+          
+          if (toast.type === 'error') {
+            bgClass = "bg-slate-950/95 border-rose-500/30 border-l-rose-500";
+            icon = <XCircle className="w-5 h-5 shrink-0 text-rose-400" />;
+          } else if (toast.type === 'warning') {
+            bgClass = "bg-slate-950/95 border-amber-500/30 border-l-amber-500";
+            icon = <AlertCircle className="w-5 h-5 shrink-0 text-amber-400" />;
+          } else if (toast.type === 'info') {
+            bgClass = "bg-slate-950/95 border-blue-500/30 border-l-blue-500";
+            icon = <Info className="w-5 h-5 shrink-0 text-blue-400" />;
+          }
+          
+          return (
+            <div
+              key={toast.id}
+              className={`p-4 rounded-2xl border ${bgClass} shadow-2xl flex items-center gap-3 backdrop-blur-xl animate-slide-in-toast pointer-events-auto border-l-4`}
+            >
+              {icon}
+              <span className="text-xs font-headline font-black uppercase tracking-wider italic text-slate-100">{toast.message}</span>
+            </div>
+          );
+        })}
       </div>
 
     </div>

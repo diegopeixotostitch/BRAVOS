@@ -29,6 +29,7 @@ interface SettingsViewProps {
   onClearDatabase: () => Promise<any>;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
 export default function SettingsView({
@@ -40,7 +41,8 @@ export default function SettingsView({
   onResetDatabase,
   onClearDatabase,
   showAlert,
-  showConfirm
+  showConfirm,
+  showToast
 }: SettingsViewProps) {
   
   // Estados locais para formulário
@@ -63,6 +65,7 @@ export default function SettingsView({
         rotate_interval: rotateInterval,
         tv_theme: tvTheme
       });
+      if (showToast) showToast('Configurações da TV salvas com sucesso!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao salvar as configurações: ' + err.message);
     }

@@ -27,6 +27,7 @@ interface MatchesViewProps {
   onDeleteGoal: (id: string) => Promise<any>;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
 export default function MatchesView({ 
@@ -39,7 +40,8 @@ export default function MatchesView({
   onAddGoal,
   onDeleteGoal,
   showAlert,
-  showConfirm
+  showConfirm,
+  showToast
 }: MatchesViewProps) {
   
   // Estado para cadastro / edição
@@ -137,6 +139,7 @@ export default function MatchesView({
       await onSaveMatch(payload);
       
       setEditingMatch(null);
+      if (showToast) showToast('Jogo salvo com sucesso!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao salvar partida: ' + err.message);
     }
@@ -169,6 +172,7 @@ export default function MatchesView({
       } else {
         setAwayScore(prev => prev + 1);
       }
+      if (showToast) showToast('Gol registrado na súmula!', 'success');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao registrar gol: ' + err.message);
     }
@@ -188,6 +192,7 @@ export default function MatchesView({
           } else {
             setAwayScore(prev => Math.max(0, prev - 1));
           }
+          if (showToast) showToast('Gol removido da súmula!', 'warning');
         } catch (err: any) {
           showAlert('Erro', 'Erro ao deletar gol: ' + err.message);
         }
@@ -205,6 +210,7 @@ export default function MatchesView({
     try {
       await onDeleteMatch(matchToDelete);
       setMatchToDelete(null);
+      if (showToast) showToast('Confronto excluído!', 'warning');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao excluir: ' + err.message);
     }
