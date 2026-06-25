@@ -28,6 +28,16 @@ interface LiveGameControlProps {
   onOpenTV: () => void;
   showAlert: (title: string, message: string) => void;
   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  tvMode?: 'live' | 'next' | 'matches' | 'standings' | 'scorers';
+  onUpdateTVSettings?: (settings: {
+    current_mode: 'live' | 'next' | 'matches' | 'standings' | 'scorers';
+    auto_rotate: boolean;
+    rotate_interval: number;
+    tv_theme?: string;
+  }) => Promise<any>;
+  autoRotate?: boolean;
+  rotateInterval?: number;
+  tvTheme?: string;
 }
 
 export default function LiveGameControl({
@@ -44,9 +54,62 @@ export default function LiveGameControl({
   onSaveMatch,
   onOpenTV,
   showAlert,
-  showConfirm
+  showConfirm,
+  tvMode = 'live',
+  onUpdateTVSettings,
+  autoRotate = false,
+  rotateInterval = 15,
+  tvTheme = 'neon_cyber'
 }: LiveGameControlProps) {
 
+  const [tvDisplayMode, setTvDisplayMode] = useState<'live' | 'next' | 'matches' | 'standings' | 'scorers'>(tvMode);
+
+  // Sincronizar estado local com prop
+  useEffect(() => {
+    setTvDisplayMode(tvMode);
+  }, [tvMode]);
+
+  // Sincronizar com BroadcastChannel da TV
+  useEffect(() => {
+    try {
+      const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+      const handleMessage = (e: MessageEvent) => {
+        if (e.data && e.data.type === 'tv_display_mode') {
+          setTvDisplayMode(e.data.mode);
+        }
+      };
+      bc.addEventListener('message', handleMessage);
+      return () => {
+        bc.removeEventListener('message', handleMessage);
+        bc.close();
+      };
+    } catch {}
+  }, []);
+
+  const handleTVModeChange = async (newMode: 'live' | 'next' | 'matches' | 'standings' | 'scorers') => {
+    setTvDisplayMode(newMode);
+    
+    // Transmitir a mudança de forma imediata via BroadcastChannel
+    try {
+      const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+      bc.postMessage({ type: 'tv_display_mode', mode: newMode });
+      bc.close();
+    } catch {}
+
+    // Persistir nas configurações globais
+    if (onUpdateTVSettings) {
+      try {
+        await onUpdateTVSettings({
+          current_mode: newMode,
+          auto_rotate: autoRotate,
+          rotate_interval: rotateInterval,
+          tv_theme: tvTheme
+        });
+      } catch (err) {
+        console.error('Erro ao atualizar modo da TV:', err);
+      }
+    }
+  };
 
   // Buscar a partida atualmente definida como "live" (Em Andamento)
   const currentLiveMatch = matches.find((m) => m.status === 'live' || m.is_current_match);
@@ -62,7 +125,7 @@ export default function LiveGameControl({
         is_next_match: false,
         status: 'live'
       });
-      showAlert('Sucesso', `Partida definida como JOGO DA TELA (Ao Vivo) com sucesso!`);
+      // Suprimido o popup de sucesso por solicitação do usuário
     } catch (err: any) {
       showAlert('Erro', 'Erro ao definir jogo da tela: ' + err.message);
     }
@@ -78,7 +141,7 @@ export default function LiveGameControl({
         is_current_match: false,
         status: match.status === 'live' ? 'scheduled' : match.status
       });
-      showAlert('Sucesso', `Próximo jogo definido com sucesso!`);
+      // Suprimido o popup de sucesso por solicitação do usuário
     } catch (err: any) {
       showAlert('Erro', 'Erro ao definir próximo jogo: ' + err.message);
     }
@@ -91,7 +154,7 @@ export default function LiveGameControl({
       async () => {
         try {
           await onFinishMatch(matchId);
-          showAlert('Sucesso', 'Partida encerrada com sucesso! Os pontos foram computados na Classificação.');
+          // Suprimido o popup de sucesso por solicitação do usuário
         } catch (err: any) {
           showAlert('Erro', 'Erro ao finalizar o confronto: ' + err.message);
         }
@@ -137,7 +200,7 @@ export default function LiveGameControl({
   };
 
   // Lançar cartão direto no banco (sem modal)
-  const handleDirectCard = async (teamId: string, playerId: string, cardType: 'yellow' | 'red') => {
+  const handleDirectCard = async (teamId: string, playerId: string, cardType: 'yellow' | 'red' | 'blue') => {
     if (!currentLiveMatch) return;
     try {
       await onAddCard({
@@ -236,6 +299,42 @@ export default function LiveGameControl({
               <Tv className="w-4 h-4" />
               ABRIR TELÃO TV
             </button>
+          </div>
+        </div>
+
+        {/* Seletor de Exibição da TV */}
+        <div className="mb-6 p-4 rounded-2xl bg-slate-950/40 border border-white/5">
+          <label className="text-[10px] uppercase font-bold text-[#00f0ff] tracking-widest font-mono block mb-3">
+            Exibição Ativa no Telão da TV
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {[
+              { mode: 'live', label: '📺 Ao Vivo', desc: 'Placar em Tempo Real' },
+              { mode: 'next', label: '⏰ Próximo Jogo', desc: 'Pré-jogo & Escalações' },
+              { mode: 'matches', label: '📅 Jogos / Rodada', desc: 'Resultados e Agenda' },
+              { mode: 'standings', label: '🏆 Classificação', desc: 'Tabela do Torneio' },
+              { mode: 'scorers', label: '⭐️ Artilharia', desc: 'Chuteira de Ouro' }
+            ].map((opt) => {
+              const isActive = tvDisplayMode === opt.mode;
+              return (
+                <button
+                  key={opt.mode}
+                  onClick={() => handleTVModeChange(opt.mode as any)}
+                  className={`px-3 py-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                    isActive
+                      ? 'bg-blue-600/20 border-blue-500/50 text-white shadow-lg shadow-blue-500/10 font-bold'
+                      : 'bg-slate-900/60 border-white/5 text-slate-400 hover:text-slate-200 hover:border-white/10'
+                  }`}
+                >
+                  <span className="text-xs font-headline font-black uppercase tracking-wider italic">
+                    {opt.label}
+                  </span>
+                  <span className="text-[9px] opacity-60 font-mono">
+                    {opt.desc}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -442,6 +541,13 @@ export default function LiveGameControl({
                               🟨
                             </button>
                             <button
+                              onClick={() => handleDirectCard(currentLiveMatch.home_team_id, player.id, 'blue')}
+                              className="px-1.5 py-1 bg-blue-600/10 hover:bg-blue-600 hover:text-white border border-blue-500/20 text-blue-400 rounded-lg text-[9px] font-mono transition-all cursor-pointer"
+                              title="Cartão Azul"
+                            >
+                              🟦
+                            </button>
+                            <button
                               onClick={() => handleDirectCard(currentLiveMatch.home_team_id, player.id, 'red')}
                               className="px-1.5 py-1 bg-red-500/10 hover:bg-red-650 border border-red-500/20 text-red-400 hover:text-white rounded-lg text-[9px] font-mono transition-all cursor-pointer"
                               title="Cartão Vermelho"
@@ -497,6 +603,13 @@ export default function LiveGameControl({
                               title="Cartão Amarelo"
                             >
                               🟨
+                            </button>
+                            <button
+                              onClick={() => handleDirectCard(currentLiveMatch.away_team_id, player.id, 'blue')}
+                              className="px-1.5 py-1 bg-blue-600/10 hover:bg-blue-600 hover:text-white border border-blue-500/20 text-blue-400 rounded-lg text-[9px] font-mono transition-all cursor-pointer"
+                              title="Cartão Azul"
+                            >
+                              🟦
                             </button>
                             <button
                               onClick={() => handleDirectCard(currentLiveMatch.away_team_id, player.id, 'red')}
@@ -606,17 +719,17 @@ export default function LiveGameControl({
                           >
                             {/* Icon Cartão */}
                             <div className="w-5 h-5 rounded-full bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0 relative hover:border-amber-500 transition-colors">
-                              <span className={`w-2.5 h-3.5 rounded-sm ${cardType === 'yellow' ? 'bg-amber-400' : 'bg-red-500'} shadow`}></span>
+                              <span className={`w-2.5 h-3.5 rounded-sm ${cardType === 'yellow' ? 'bg-amber-400' : cardType === 'blue' ? 'bg-blue-500' : 'bg-red-500'} shadow`}></span>
                             </div>
 
                             {/* Caixa Informações */}
                             <div className="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex-1 flex items-center justify-between gap-4 hover:border-amber-500/20 transition-all">
                               <div className="flex flex-col">
                                 <span className="font-bold text-xs text-slate-200 leading-tight select-all">
-                                  {cardType === 'yellow' ? '🟨' : '🟥'} {scorer?.name || 'Não cadastrado'}
+                                  {cardType === 'yellow' ? '🟨' : cardType === 'blue' ? '🟦' : '🟥'} {scorer?.name || 'Não cadastrado'}
                                 </span>
                                 <span className="font-mono text-[9px] text-slate-550 uppercase tracking-wide mt-0.5">
-                                  {scorerTeam?.name} ({cardType === 'yellow' ? 'AMARELO' : 'VERMELHO'})
+                                  {scorerTeam?.name} ({cardType === 'yellow' ? 'AMARELO' : cardType === 'blue' ? 'AZUL' : 'VERMELHO'})
                                 </span>
                               </div>
 

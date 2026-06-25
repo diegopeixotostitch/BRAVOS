@@ -204,7 +204,6 @@ export default function TeamsView({
       setTeamName('');
       setFlagPath('');
       setTeamPlayers([]);
-      showAlert('Sucesso', 'Seleção salva com sucesso!');
     } catch (err: any) {
       showAlert('Erro', 'Ocorreu um erro ao salvar a seleção: ' + err.message);
     }

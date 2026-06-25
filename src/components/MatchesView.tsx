@@ -10,7 +10,9 @@ import {
   Play, 
   Sparkles,
   Award,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Clock,
+  Tv
 } from 'lucide-react';
 import { Team, Player, Match, Goal } from '../types';
 
@@ -135,7 +137,6 @@ export default function MatchesView({
       await onSaveMatch(payload);
       
       setEditingMatch(null);
-      showAlert('Sucesso', 'Jogo salvo com sucesso!');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao salvar partida: ' + err.message);
     }
@@ -296,49 +297,96 @@ export default function MatchesView({
               />
             </div>
 
-            {/* Status do Jogo */}
-            <div className="flex flex-col gap-1.5">
+            {/* Status e Exibição do Jogo */}
+            <div className="flex flex-col gap-2">
               <label className="text-[10px] uppercase font-bold text-slate-500 tracking-widest font-mono">
-                Status da Partida
+                Status e Destino do Confronto
               </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as 'scheduled' | 'live' | 'finished')}
-                className="bg-slate-950 border border-white/5 rounded-xl px-4 py-3 text-sm text-slate-150 outline-none focus:border-blue-500/50 transition-all font-medium"
-              >
-                <option value="scheduled">Agendado (Scheduled)</option>
-                <option value="live">Em Andamento (Live)</option>
-                <option value="finished">Finalizado (Finished)</option>
-              </select>
-            </div>
+              
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                {[
+                  {
+                    id: 'scheduled',
+                    label: 'Agendado',
+                    desc: 'Apenas na tabela geral',
+                    icon: <Calendar className="w-4 h-4 text-slate-400" />,
+                    activeClass: 'border-slate-500/50 bg-slate-500/5 text-slate-200'
+                  },
+                  {
+                    id: 'next',
+                    label: 'Próximo Jogo',
+                    desc: 'Escalações e VS na TV',
+                    icon: <Clock className="w-4 h-4 text-amber-500" />,
+                    activeClass: 'border-amber-500/50 bg-amber-500/5 text-amber-300'
+                  },
+                  {
+                    id: 'live',
+                    label: 'Jogo da TV (Ao Vivo)',
+                    desc: 'Placar ativo e transmissão',
+                    icon: <Tv className="w-4 h-4 text-blue-500" />,
+                    activeClass: 'border-blue-500/50 bg-blue-500/5 text-blue-300'
+                  },
+                  {
+                    id: 'finished',
+                    label: 'Finalizado',
+                    desc: 'Pontua na classificação',
+                    icon: <Award className="w-4 h-4 text-emerald-500" />,
+                    activeClass: 'border-emerald-500/50 bg-emerald-500/5 text-emerald-300'
+                  }
+                ].map((opt) => {
+                  // Determinar status de exibição atual no form
+                  const getExhibitionStatus = (): 'scheduled' | 'next' | 'live' | 'finished' => {
+                    if (isCurrent || status === 'live') return 'live';
+                    if (isNext) return 'next';
+                    if (status === 'finished') return 'finished';
+                    return 'scheduled';
+                  };
 
-            {/* Checkboxes de Controle e Exclusividade */}
-            <div className="flex flex-col gap-2.5 mt-2">
-              <label className="flex items-center gap-3 text-xs text-slate-300 cursor-pointer select-none">
-                <input 
-                  type="checkbox"
-                  checked={isCurrent}
-                  onChange={(e) => {
-                    setIsCurrent(e.target.checked);
-                    if (e.target.checked) setIsNext(false); 
-                  }}
-                  className="rounded bg-slate-950 border-white/10 text-blue-500 focus:ring-0 focus:ring-offset-0 w-4 h-4 cursor-pointer"
-                />
-                Marcar como Jogo Atual (TV Signage)
-              </label>
+                  const handleSelectStatus = (option: 'scheduled' | 'next' | 'live' | 'finished') => {
+                    if (option === 'scheduled') {
+                      setStatus('scheduled');
+                      setIsCurrent(false);
+                      setIsNext(false);
+                    } else if (option === 'next') {
+                      setStatus('scheduled');
+                      setIsCurrent(false);
+                      setIsNext(true);
+                    } else if (option === 'live') {
+                      setStatus('live');
+                      setIsCurrent(true);
+                      setIsNext(false);
+                    } else if (option === 'finished') {
+                      setStatus('finished');
+                      setIsCurrent(false);
+                      setIsNext(false);
+                    }
+                  };
 
-              <label className="flex items-center gap-3 text-xs text-slate-300 cursor-pointer select-none">
-                <input 
-                  type="checkbox"
-                  checked={isNext}
-                  onChange={(e) => {
-                    setIsNext(e.target.checked);
-                    if (e.target.checked) setIsCurrent(false);
-                  }}
-                  className="rounded bg-slate-950 border-white/10 text-indigo-500 focus:ring-0 focus:ring-offset-0 w-4 h-4 cursor-pointer"
-                />
-                Definir como Próxima Partida
-              </label>
+                  const isActive = getExhibitionStatus() === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectStatus(opt.id as any)}
+                      className={`p-3 rounded-2xl border text-left flex flex-col gap-1 transition-all cursor-pointer group ${
+                        isActive
+                          ? opt.activeClass + ' shadow-lg border-opacity-100 shadow-slate-900/40'
+                          : 'border-white/5 bg-slate-900/40 text-slate-400 hover:border-white/10 hover:text-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {opt.icon}
+                        <span className="text-xs font-headline font-black uppercase tracking-wider italic">
+                          {opt.label}
+                        </span>
+                      </div>
+                      <span className="text-[10px] opacity-70 font-sans leading-tight">
+                        {opt.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Aviso de Discrepância */}

@@ -177,7 +177,49 @@ export default function TVView({
     playersRef.current = players;
   }, [teams, players]);
 
-  // Escutar eventos locais de GOOL via BroadcastChannel
+  // Sincronizar currentMode com a prop currentModeSetting
+  useEffect(() => {
+    if (currentModeSetting) {
+      setCurrentMode(currentModeSetting);
+      if (currentModeSetting === 'standings' || currentModeSetting === 'scorers') {
+        setTvOverlayMode(currentModeSetting);
+      } else {
+        setTvOverlayMode('none');
+      }
+    }
+  }, [currentModeSetting]);
+
+  // Implementar Rotação Automática de Telas (Auto-Rotate)
+  useEffect(() => {
+    if (!autoRotateSetting) return;
+
+    const modes: ('live' | 'next' | 'matches' | 'standings' | 'scorers')[] = ['live', 'next', 'matches', 'standings', 'scorers'];
+    let currentIndex = modes.indexOf(currentMode);
+    if (currentIndex === -1) currentIndex = 0;
+
+    const timer = setInterval(() => {
+      currentIndex = (currentIndex + 1) % modes.length;
+      const nextMode = modes[currentIndex];
+      
+      setCurrentMode(nextMode);
+      if (nextMode === 'standings' || nextMode === 'scorers') {
+        setTvOverlayMode(nextMode);
+      } else {
+        setTvOverlayMode('none');
+      }
+
+      // Propagar para outros componentes via BroadcastChannel
+      try {
+        const bc = new BroadcastChannel('futebol_dos_bravos_channel');
+        bc.postMessage({ type: 'tv_display_mode', mode: nextMode });
+        bc.close();
+      } catch {}
+    }, rotateIntervalSetting * 1000);
+
+    return () => clearInterval(timer);
+  }, [autoRotateSetting, rotateIntervalSetting, currentMode]);
+
+  // Escutar eventos locais de GOOL e mudanças de modo via BroadcastChannel
   useEffect(() => {
     let timeoutId: any = null;
     try {
@@ -218,7 +260,13 @@ export default function TVView({
             }, 6000);
           }
         } else if (e.data && e.data.type === 'tv_display_mode') {
-          setTvOverlayMode(e.data.mode === 'live' ? 'none' : e.data.mode);
+          const newMode = e.data.mode;
+          if (newMode === 'live' || newMode === 'next' || newMode === 'matches') {
+            setCurrentMode(newMode);
+            setTvOverlayMode('none');
+          } else {
+            setTvOverlayMode(newMode);
+          }
         }
       };
 
@@ -243,13 +291,14 @@ export default function TVView({
       icon: <CircleDot className="w-5 h-5" />,
       onClick: () => {
         setTvOverlayMode('none');
+        setCurrentMode('live');
         try {
           const bc = new BroadcastChannel('futebol_dos_bravos_channel');
           bc.postMessage({ type: 'tv_display_mode', mode: 'live' });
           bc.close();
         } catch {}
       },
-      active: tvOverlayMode === 'none'
+      active: (tvOverlayMode === 'none' || !tvOverlayMode) && currentMode === 'live'
     },
     {
       title: "Classificação",
@@ -262,7 +311,7 @@ export default function TVView({
           bc.close();
         } catch {}
       },
-      active: tvOverlayMode === 'standings'
+      active: tvOverlayMode === 'standings' || ((tvOverlayMode === 'none' || !tvOverlayMode) && currentMode === 'standings')
     },
     {
       title: "Artilheiros",
@@ -275,7 +324,7 @@ export default function TVView({
           bc.close();
         } catch {}
       },
-      active: tvOverlayMode === 'scorers'
+      active: tvOverlayMode === 'scorers' || ((tvOverlayMode === 'none' || !tvOverlayMode) && currentMode === 'scorers')
     }
   ];
 
@@ -330,13 +379,14 @@ export default function TVView({
 
   // Helper para agrupar cartões do time
   const getGroupedCards = (teamCards: MatchCard[]) => {
-    const counts: { [playerId: string]: { yellow: number, red: number } } = {};
+    const counts: { [playerId: string]: { yellow: number, red: number, blue: number } } = {};
     teamCards.forEach((c) => {
       if (!counts[c.player_id]) {
-        counts[c.player_id] = { yellow: 0, red: 0 };
+        counts[c.player_id] = { yellow: 0, red: 0, blue: 0 };
       }
       if (c.type === 'yellow') counts[c.player_id].yellow += 1;
       else if (c.type === 'red') counts[c.player_id].red += 1;
+      else if (c.type === 'blue') counts[c.player_id].blue += 1;
     });
     return Object.entries(counts).map(([playerId, val]) => {
       const playerObj = players.find((p) => p.id === playerId);
@@ -614,6 +664,9 @@ export default function TVView({
                             {Array.from({ length: c.yellow }).map((_, i) => (
                               <span key={i} className="w-3 h-4.5 bg-amber-400 rounded-sm block shadow-sm border border-amber-500/25"></span>
                             ))}
+                            {Array.from({ length: c.blue }).map((_, i) => (
+                              <span key={i} className="w-3 h-4.5 bg-blue-500 rounded-sm block shadow-sm border border-blue-600/25"></span>
+                            ))}
                             {Array.from({ length: c.red }).map((_, i) => (
                               <span key={i} className="w-3 h-4.5 bg-red-500 rounded-sm block shadow-sm border border-red-650/25"></span>
                             ))}
@@ -664,6 +717,9 @@ export default function TVView({
                           <div className="flex gap-1 shrink-0">
                             {Array.from({ length: c.yellow }).map((_, i) => (
                               <span key={i} className="w-3 h-4.5 bg-amber-400 rounded-sm block shadow-sm border border-amber-500/25"></span>
+                            ))}
+                            {Array.from({ length: c.blue }).map((_, i) => (
+                              <span key={i} className="w-3 h-4.5 bg-blue-500 rounded-sm block shadow-sm border border-blue-600/25"></span>
                             ))}
                             {Array.from({ length: c.red }).map((_, i) => (
                               <span key={i} className="w-3 h-4.5 bg-red-500 rounded-sm block shadow-sm border border-red-650/25"></span>

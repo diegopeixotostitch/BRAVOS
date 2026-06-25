@@ -604,6 +604,11 @@ export default function App() {
               onOpenTV={handleOpenTVTab}
               showAlert={showAlert}
               showConfirm={showConfirm}
+              tvMode={tvMode}
+              onUpdateTVSettings={handleUpdateTVSettings}
+              autoRotate={autoRotate}
+              rotateInterval={rotateInterval}
+              tvTheme={tvTheme}
             />
           )}
 

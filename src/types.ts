@@ -51,7 +51,7 @@ export interface MatchCard {
   match_id: string;
   team_id: string;
   player_id: string;
-  type: 'yellow' | 'red';
+  type: 'yellow' | 'red' | 'blue';
   minute?: number;
   created_at: string;
 }

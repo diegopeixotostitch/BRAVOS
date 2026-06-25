@@ -70,7 +70,6 @@ export default function PlayersView({
         is_reserve: !editIsStarter
       });
       setEditingPlayer(null);
-      showAlert('Sucesso', 'Atleta atualizado com sucesso!');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao atualizar atleta: ' + err.message);
     }
@@ -135,7 +134,6 @@ export default function PlayersView({
       });
 
       setName('');
-      showAlert('Sucesso', 'Jogador adicionado com sucesso!');
     } catch (err: any) {
       showAlert('Erro', 'Erro: ' + err.message);
     }

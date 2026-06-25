@@ -63,7 +63,6 @@ export default function SettingsView({
         rotate_interval: rotateInterval,
         tv_theme: tvTheme
       });
-      showAlert('Sucesso', 'Configurações da TV salvas com sucesso!');
     } catch (err: any) {
       showAlert('Erro', 'Erro ao salvar as configurações: ' + err.message);
     }
