@@ -196,6 +196,14 @@ export default function TVView({
             // Garante que o vídeo do card esteja desligado durante o splash
             setShowGoalVideo(false);
 
+            // Toca o áudio gool.mp3
+            try {
+              const audio = new Audio('/gool.mp3');
+              audio.play().catch(err => console.log('Erro ao tocar gool.mp3:', err));
+            } catch (err) {
+              console.log('Erro ao carregar áudio:', err);
+            }
+
             setGoalOverlay({
               active: true,
               scorer: scoringPlayer.name,
